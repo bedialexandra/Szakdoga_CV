@@ -17,11 +17,14 @@ const AdminDashboard = () => {
         setSortConfig({key, direction});
     };
 
+    console.log("Dashboard betöltése elindult");
+
     useEffect(() => {
         // Ellenőrizzük, hogy admin-e az illető
-        const role = localStorage.getItem("role");
-        const token = localStorage.getItem("token");
-
+        const role = sessionStorage.getItem("role");
+        const token = sessionStorage.getItem("token");
+        console.log("Token állapota:", token ? "Van token" : "Nincs token");
+    console.log("Szerepkör:", role);
         if (!token || role !== "admin") {
             navigate("/login");
             return;
@@ -34,7 +37,7 @@ const AdminDashboard = () => {
         try {
             const response = await fetch("http://127.0.0.1:8000/api/admin/dashboard", {
                 headers: {
-                    "Authorization": `Bearer ${localStorage.getItem("token")}`,
+                    "Authorization": `Bearer ${sessionStorage.getItem("token")}`,
                     "Accept": "application/json"
                 }
             });
@@ -53,10 +56,7 @@ const AdminDashboard = () => {
         }
     };
 
-    const handleLogout = () => {
-        localStorage.clear();
-        navigate("/login");
-    };
+    
 
     const sortedTeachers = [...teachers].sort((a, b) => {
         

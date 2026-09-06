@@ -41,7 +41,7 @@ const EditCV = () => {
     };
 
     const refreshSections = async (newLang, newLongForm) => {
-        const token = localStorage.getItem("token");
+        const token = sessionStorage.getItem("token");
         try {
             const res = await fetch(`http://127.0.0.1:8000/api/teacher/cv/sections?lang=${newLang}&long_form=${newLongForm}`, {
                 headers: { "Authorization": `Bearer ${token}` }
@@ -76,7 +76,7 @@ const EditCV = () => {
 
     useEffect(() => {
         const fetchAllData = async () => {
-            const token = localStorage.getItem("token");
+            const token = sessionStorage.getItem("token");
             try {
                 // 1. Felhasználói adatok (Neptun a useren belül)
                 const userRes = await fetch("http://127.0.0.1:8000/api/user", {
@@ -120,7 +120,7 @@ const EditCV = () => {
                     if (sid === 1) {
                         processedContents[sid] = { 
                             name: cvData.teacher_name, 
-                            neptun: cvData.teacher_neptun 
+                            neptun: cvData.teacher_neptun  || userDataApi.user?.neptun
                         };
                     } else if (sid === 8) {
                         try {
@@ -186,7 +186,7 @@ const EditCV = () => {
 
     const updateButton = async () => {
         setSaveLoading(true);
-        const token = localStorage.getItem("token");
+        const token = sessionStorage.getItem("token");
 
         
 
@@ -322,7 +322,7 @@ const EditCV = () => {
             contents: processedContents
         };
 
-        const token = localStorage.getItem("token");
+        const token = sessionStorage.getItem("token");
 
         try {
             const response = await fetch("http://127.0.0.1:8000/api/teacher/cv/store", {
@@ -367,7 +367,7 @@ const EditCV = () => {
         }
 
         setSaveLoading(true);
-        const token = localStorage.getItem("token");
+        const token = sessionStorage.getItem("token");
 
         try{
             //Elmenti a módosítást

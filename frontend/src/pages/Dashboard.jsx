@@ -21,7 +21,7 @@ const Dashboard = () => {
 
     useEffect(() => {
         const fetchDashboard = async () => {
-            const token = localStorage.getItem("token");
+            const token = sessionStorage.getItem("token");
             if (!token) {
                 console.error("Nincs token, átirányítás a Login oldalra!");
                 navigate("/login");
@@ -51,7 +51,7 @@ const Dashboard = () => {
                 });*/
 
                 if (response.status === 401) {
-                    localStorage.removeItem("token");
+                    sessionStorage.removeItem("token");
                     navigate("/login");
                     return;
                 }
@@ -82,7 +82,7 @@ const Dashboard = () => {
         if(!isConfirmed){
            return;
         }
-        const token = localStorage.getItem("token");
+        const token = sessionStorage.getItem("token");
 
         try{
             const response = await fetch(`http://127.0.0.1:8000/api/teacher/cv/delete/${cvId}`, {
@@ -140,6 +140,18 @@ const Dashboard = () => {
         navigate("/select-template", {state: {selectedIds: validSelectedIds}});
     };
 
+    const isOutdated = (updatedAt) => {
+        if(!updatedAt){
+            return false;
+        }
+
+        const updatedDate = new Date(updatedAt);
+        const oneYearAgo = new Date();
+        oneYearAgo.setFullYear(oneYearAgo.getFullYear() - 1);
+
+        return updatedDate < oneYearAgo;
+    };
+
     return (
         <div className="p-6 max-w-6xl mx-auto">
             <header className="flex justify-between items-center mb-8">
@@ -181,6 +193,23 @@ const Dashboard = () => {
                                 <tr key={cv.id} className="hover:bg-gray-50 transition">
                                     <td className="px-6 py-4">
                                         <input className="w-4 h-4 rounded" type="checkbox" onChange={() => toggleSelect(cv.id)} checked={selectedIds.includes(cv.id) } disabled={cv.status!=='finalized'}/>
+                                    </td>
+                                    <td className="px-6 py-4 text-sm text-gray-500">
+                                        <div className="flex items-center gap-2">
+                                            <span>
+                                                {cv.updated_at ? new Date(cv.updated_at).toLocaleDateString('hu-HU') : "-"}
+                                            </span>
+
+                                            {/* Narancssárga felkiáltójel, ha több mint 1 éve frissült utoljára */}
+                                            {isOutdated(cv.updated_at) && (
+                                                <span 
+                                                    className="inline-flex items-center justify-center w-5 h-5 text-orange-600 rounded-full font-bold text-xs border border-orange-300"
+                                                    title="Ez az önéletrajz több mint 1 éve nem frissült!"
+                                                >
+                                                    !
+                                                </span>
+                                            )}
+                                        </div>
                                     </td>
                                     <td className="px-6 py-4 text-sm text-gray-600">
                                         {String(cv.id)}

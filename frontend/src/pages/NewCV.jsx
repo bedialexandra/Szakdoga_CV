@@ -17,7 +17,7 @@ const NewCV = () => {
 
     useEffect(() => {
         const fetchInitialData = async () => {
-            const token = localStorage.getItem("token");
+            const token = sessionStorage.getItem("token");
             try {
 
                 /*const userUrl = id 
@@ -262,7 +262,7 @@ const NewCV = () => {
             
         };
 
-        const token = localStorage.getItem("token");
+        const token = sessionStorage.getItem("token");
         
 
         try {
@@ -329,7 +329,7 @@ const NewCV = () => {
         }
 
         setLoading(true);
-        const token = localStorage.getItem("token");
+        const token = sessionStorage.getItem("token");
         try{
             const newCvId = await saveButton(false);
 

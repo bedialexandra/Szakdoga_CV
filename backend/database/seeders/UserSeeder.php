@@ -24,12 +24,12 @@ class UserSeeder extends Seeder
             'role' => 'admin',
         ]);
 
-        // Teszt oktató létrehozása
+        // Teszt oktató létrehozása az emailhez
         $teacherUser = User::create([
             'name' => 'Teszt Elek',
-            'email' => 'test.elek@uni.hu',
+            'email' => 'lexike2116@gmail.com',
             'neptun' => 'DEF456',
-            'password' => Hash::make('jelszó456'), // Jelszó hashelve tárolva
+            'password' => Hash::make('password'), // Jelszó hashelve tárolva
             'role' => 'teacher',
         ]);
 
@@ -39,5 +39,7 @@ class UserSeeder extends Seeder
             'position' => 'Egyetemi Docens',
             'department' => 'Informatikai Tanszék',
         ]);
+
+
     }
 }

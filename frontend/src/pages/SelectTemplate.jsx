@@ -11,7 +11,7 @@ const SelectTemplate = () => {
 
     useEffect(() => {
         const fetchTemplates = async () => {
-            const token = localStorage.getItem("token");
+            const token = sessionStorage.getItem("token");
             if(!token){
                 navigate("/login");
                 return;
@@ -26,7 +26,7 @@ const SelectTemplate = () => {
                 });
 
                 if(response.status===404){
-                    localStorage.removeItem("token");
+                    sessionStorage.removeItem("token");
                     navigate("login");
                     return;
                 }
@@ -54,7 +54,7 @@ const SelectTemplate = () => {
     };*/
 
     const handleGenerate = (templateView) => {
-        const token = localStorage.getItem("token");
+        const token = sessionStorage.getItem("token");
         const ids = selectedIds.join(',');
         window.open(`http://127.0.0.1:8000/api/teacher/cv/generatepdf?ids=${ids}&template=${templateView}&token=${token}`, '_blank');
     }

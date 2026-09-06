@@ -29,8 +29,9 @@ const Login = () => {
             const data = await response.json();
 
             if(data.success){
-                localStorage.setItem("token", data.token);
-                localStorage.setItem("role", data.role);
+                //localStorage.setItem("token", data.token);
+                sessionStorage.setItem("token", data.token);
+                sessionStorage.setItem("role", data.role);
                 if(data.role === "admin"){
                     navigate("/admin");
                 }

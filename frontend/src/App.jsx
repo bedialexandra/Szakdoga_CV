@@ -9,9 +9,54 @@ import './App.css'
 import NewCV from './pages/NewCV'
 import EditCV from './pages/EditCV'
 import SelectTemplate from './pages/SelectTemplate'
+import { useEffect, useCallback } from "react"
+import { useNavigate } from "react-router-dom"
+
+const INACTIVITY_TIME = 10*60*1000;
 
 function App() {
   const location=useLocation();
+  const navigate = useNavigate();
+  
+
+  const logout = useCallback(() => {
+    sessionStorage.removeItem("token");
+    sessionStorage.removeItem("role")
+    navigate("/login");
+  }, [navigate]);
+
+  useEffect(() => {
+
+    const token = sessionStorage.getItem("token");
+    if (!token) return;
+
+    let timer;
+
+    
+
+    const resetTimer = () => {
+      if (timer) clearTimeout(timer);
+      // Újraindítja az időzítőt minden interakciónál
+      timer = setTimeout(logout, INACTIVITY_TIME);
+    };
+
+    // Események, amik aktivitásnak számítanak
+    window.addEventListener("keypress", resetTimer);
+    window.addEventListener("click", resetTimer);
+    window.addEventListener("scroll", resetTimer);
+
+    // Kezdeti időzítő indítása
+    resetTimer();
+
+    // Takarítás a komponens bezárásakor
+    return () => {
+      if (timer) clearTimeout(timer);
+      window.removeEventListener("keypress", resetTimer);
+      window.removeEventListener("click", resetTimer);
+      window.removeEventListener("scroll", resetTimer);
+    };
+  }, [logout]);
+
   return(
     
       <Routes>
