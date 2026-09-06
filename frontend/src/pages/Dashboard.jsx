@@ -194,11 +194,11 @@ const Dashboard = () => {
                                     <td className="px-6 py-4">
                                         <input className="w-4 h-4 rounded" type="checkbox" onChange={() => toggleSelect(cv.id)} checked={selectedIds.includes(cv.id) } disabled={cv.status!=='finalized'}/>
                                     </td>
-                                    <td className="px-6 py-4 text-sm text-gray-500">
+                                    
+                                    <td className="px-6 py-4 text-sm text-gray-600">
+                                        
                                         <div className="flex items-center gap-2">
-                                            <span>
-                                                {cv.updated_at ? new Date(cv.updated_at).toLocaleDateString('hu-HU') : "-"}
-                                            </span>
+                                            {String(cv.id)}
 
                                             {/* Narancssárga felkiáltójel, ha több mint 1 éve frissült utoljára */}
                                             {isOutdated(cv.updated_at) && (
@@ -210,9 +210,6 @@ const Dashboard = () => {
                                                 </span>
                                             )}
                                         </div>
-                                    </td>
-                                    <td className="px-6 py-4 text-sm text-gray-600">
-                                        {String(cv.id)}
                                     </td>
                                     <td className="px-6 py-4 text-sm font-medium text-gray-800 uppercase">
                                         {cv.language || "Nincs megadva"}
