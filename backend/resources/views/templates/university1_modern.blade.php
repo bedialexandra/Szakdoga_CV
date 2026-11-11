@@ -5,7 +5,7 @@
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
     <style>
         @page { margin: 0; }
-        body { font-family: 'DejaVu Sans', sans-serif; margin: 0; padding: 0; color: #333; font-size: 11px; }
+        body { font-family: 'DejaVu Sans', sans-serif; margin: 0; padding: 0; color: #333; font-size: 15px; }
 
         /* Minden CV külön, izolált egység */
         .cv-container {
@@ -23,10 +23,30 @@
             position: absolute; left: 0; top: 0; bottom: 0;
             width: 200px; background-color: #f8faf4;
             padding: 30px 20px; border-right: 2px solid #A1C038;
+            /*float: left;
+            width: 200px;
+            background-color: #f8faf4;
+            padding: 30px 20px;
+            border-right: 2px solid #A1C038;*/
         }
 
         /* Fő tartalom eltolva */
         .main-content { margin-left: 260px; padding: 40px 40px 40px 0; }
+
+        /*Profilkép*/
+        .header-avatar {
+            /*display: table-cell;*/
+            vertical-align: middle;
+            text-align: right;
+            width: 90px;
+        }
+        .profile-img {
+            width: 85px;
+            height: 85px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #A1C038;
+        }
 
         .name-box { margin-bottom: 30px; }
         .name { font-size: 28px; font-weight: bold; color: #4b5e1a; margin-bottom: 5px; }
@@ -41,7 +61,7 @@
         .side-item strong { display: block; color: #555; font-size: 10px; }
 
         .main-section-title {
-            font-size: 16px; font-weight: bold; color: #4b5e1a;
+            font-size: 20px; font-weight: bold; color: #4b5e1a;
             margin-top: 25px; margin-bottom: 10px;
             display: block; width: 100%; border-bottom: 2px solid #f1f8e4;
         }
@@ -60,16 +80,31 @@
             $data = $allData[$cv->id] ?? [];
             $personal = $data[1] ?? null;
             $contact = $data[8] ?? null;
-            $languages = $data[6] ?? null; // Adatbázisod szerint a 6-os a Nyelvek
+            $languages = $data[6] ?? null;
+            $teacher = $cv->teacher;
 
             // Nyelvi címkék
             $isEn = ($cv->language == 'en');
             $labelTel = $isEn ? 'Phone:' : 'Tel:';
             $labelOffice = $isEn ? 'Office:' : 'Iroda:';
             $labelEmail = 'Email:';
+
+             //Profilkép útvonala
+            $profileImagePath = null;
+            if ($teacher && !empty($teacher->profile_image_path)) {
+                $fullPath = storage_path('app/public/' . $teacher->profile_image_path);
+                if (file_exists($fullPath)) {
+                    $profileImagePath = $fullPath;
+                }
+            }
         @endphp
 
         <div class="sidebar">
+            @if($profileImagePath)
+                <div class="header-avatar">
+                    <img src="{{ $profileImagePath}}" class="profile-img" alt="Profilkép">
+                </div>
+            @endif
             <div class="neptun">NEPTUN: {{ $personal['neptun'] ?? '-' }}</div>
 
             <div class="side-section-title">{{ $isEn ? 'Contact' : 'Elérhetőség' }}</div>
@@ -114,7 +149,7 @@
                             <ul>
                                 @foreach($content as $item)
                                     <li>
-                                        @if(filter_var($item, FILTER_VALIDATE_URL))
+                                        @if(is_string($item) && filter_var($item, FILTER_VALIDATE_URL))
                                             <a href="{{ $item }}" style="color: #1e40af; text-decoration: underline;">{{ $item }}</a>
                                         @else
                                             <span>{{ is_array($item) ? implode(' - ', $item) : $item }}</span>
@@ -123,7 +158,7 @@
                                 @endforeach
                             </ul>
                         @else
-                            @if(filter_var($content, FILTER_VALIDATE_URL))
+                            @if(is_string($item) && filter_var($content, FILTER_VALIDATE_URL))
                                 <a href="{{ $content }}" style="color: #1e40af; text-decoration: underline;">{{ $content }}</a>
                             @else
                                 {{ $content }}

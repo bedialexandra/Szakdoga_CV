@@ -16,13 +16,13 @@ class TemplateSeeder extends Seeder
         DB::table('templates')->insert([
             [
                 'template_name' => 'Egyetemi Modern',
-                'template_view' => 'templates.university1',
+                'template_view' => 'templates.university1_modern',
                 'description' => 'Tiszta, zöld hangsúlyos, modern elrendezés.',
             ],
 
             [
-                'template_name' => 'Egyetemi Klasszikus',
-                'template_view' => 'templates.university2',
+                'template_name' => 'Egyetemi Egyszerű',
+                'template_view' => 'templates.university1_simple',
                 'description' => 'Hagyományos, elegáns.',
             ],
 

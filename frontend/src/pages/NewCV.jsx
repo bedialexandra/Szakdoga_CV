@@ -1,6 +1,8 @@
 import React, {useEffect, useState} from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
+
+
 const NewCV = () => {
    
     const [loading, setLoading] = useState(false);
@@ -13,6 +15,9 @@ const NewCV = () => {
     const [sections, setSections] = useState([]);
     const navigate = useNavigate();
     const [userData, setUserData] = useState({ name: "", neptun: "" });
+
+    const [imageFile, setImageFile] = useState(null);
+    const [imagePreview, setImagePreview] = useState(null);
     
 
     useEffect(() => {
@@ -132,6 +137,14 @@ const NewCV = () => {
         });
     };
 
+    const handleImageChange = (e) => {
+        const file = e.target.files[0];
+        if(file){
+            setImageFile(file);
+            setImagePreview(URL.createObjectURL(file));
+        }
+    }
+
     const renderInput = (section) => {
         const sid = parseInt(section.id);
         const items = formData.contents[sid] || [""];
@@ -139,22 +152,47 @@ const NewCV = () => {
         switch (sid) {
             case 1: // Személyes adatok - Fix
                 const labels = {
-                    hu: { name: "Név", neptun: "Neptun-kód" },
-                    en: { name: "Full Name", neptun: "Neptun Code" }
+                    hu: { name: "Név", neptun: "Neptun-kód", image: "Profilkép feltöltése" },
+                    en: { name: "Full Name", neptun: "Neptun Code", image: "Upload Profile Picture" }
                 };
                 const currentLabels = labels[formData.language] || labels.hu;
 
                 return (
-                    <div className="grid grid-cols-2 gap-4 bg-blue-50 p-4 rounded-xl border border-blue-100 shadow-sm">
-                        <div>
-                            <span className="text-xs text-blue-500 uppercase font-bold tracking-wider">{currentLabels.name}</span>
-                            <p className="text-lg font-bold text-gray-800">{userData.name || (formData.language === 'en' ? "Loading..." : "Betöltés...")}</p>
+                    <div className="bg-blue-50 p-4 rounded-xl border border-blue-100 shadow-sm space-y-4">
+                        <div className="grid grid-cols-2 gap-4 bg-blue-50 p-4 rounded-xl border border-blue-100 shadow-sm">
+                            <div>
+                                <span className="text-xs text-blue-500 uppercase font-bold tracking-wider">{currentLabels.name}</span>
+                                <p className="text-lg font-bold text-gray-800">{userData.name || (formData.language === 'en' ? "Loading..." : "Betöltés...")}</p>
+                            </div>
+                            <div>
+                                <span className="text-xs text-blue-500 uppercase font-bold tracking-wider">{currentLabels.neptun}</span>
+                                <p className="text-lg font-bold text-gray-800">{userData.neptun || (formData.language === 'en' ? "Loading..." : "Betöltés...")}</p>
+                            </div>
                         </div>
-                        <div>
-                            <span className="text-xs text-blue-500 uppercase font-bold tracking-wider">{currentLabels.neptun}</span>
-                            <p className="text-lg font-bold text-gray-800">{userData.neptun || (formData.language === 'en' ? "Loading..." : "Betöltés...")}</p>
+
+                        {/*Profilkép feltöltése*/}
+                        <div className="border-t border-blue-200 pt-4 flex items-center space-x-4">
+                            <div className="w-16 h-16 rounded-full bg-gray-200 overflow-hidden flex items-center justify-center border border-gray-300 shrink-0">
+                                {imagePreview ? (
+                                    <img src={imagePreview} alt="Profil előnézet" className="w-full h-full object-cover" />
+                                ) : (
+                                    <span className="text-gray-400 text-xs text-center px-1">Nincs kép</span>
+                                )}
+                            </div>
+                            <div>
+                                <label className="block text-xs text-blue-500 uppercase font-bold tracking-wider mb-1">
+                                    {currentLabels.image}
+                                </label>
+                                <input 
+                                    type="file" 
+                                    accept="image/*"
+                                    onChange={handleImageChange}
+                                    className="text-sm text-gray-600 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-blue-600 file:text-white hover:file:bg-blue-700 cursor-pointer"
+                                />
+                            </div>
                         </div>
                     </div>
+                     
                 );
 
             case 8: // Elérhetőség - Bontott
@@ -241,12 +279,44 @@ const NewCV = () => {
     const saveButton = async (shouldNavigate = true) => {
         setLoading(true);
 
+        const token = sessionStorage.getItem("token");
+        //Profilkép
+        if (imageFile){
+            const imageFormData = new FormData();
+            imageFormData.append('image', imageFile);
+
+            try {
+                const imgResponse = await fetch('http://127.0.0.1:8000/api/teacher/profile-image', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Accept': 'application/json'
+                        // A Content-Type-ot NE állítsd be FormData esetén, a böngésző automatikusan intézi!
+                    },
+                    body: imageFormData
+                });
+
+                if (!imgResponse.ok) {
+                    const imgErrorData = await imgResponse.json();
+                    console.error("Szerver hiba a képpel:", imgErrorData);
+                    throw new Error("Kép feltöltési hiba");
+                    setLoading(false);
+                    return null;
+                }
+            } catch (imageErr) {
+                console.error("Hiba a kép feltöltése során:", imageErr);
+                alert("A képet nem sikerült feltölteni!");
+                setLoading(false);
+                return null;
+            }
+        }
+
         const processedContents = { ...formData.contents };
 
         Object.keys(processedContents).forEach(key => {
             const val = formData.contents[key];
             
-           if(/*Array.isArray(val)*/ typeof val === 'object' && val !== null){
+           if( typeof val === 'object' && val !== null){
                 processedContents[key] = JSON.stringify(val);
            } else{
             //processedContents[key] = typeof val === 'object' ? JSON.stringify(val) : val;
@@ -262,7 +332,7 @@ const NewCV = () => {
             
         };
 
-        const token = sessionStorage.getItem("token");
+        
         
 
         try {
@@ -355,6 +425,8 @@ const NewCV = () => {
         }
 
     };
+
+    
 
     return (
         <div className="p-6 max-w-6xl mx-auto">

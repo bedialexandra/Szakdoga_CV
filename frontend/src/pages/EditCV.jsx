@@ -16,6 +16,18 @@ const EditCV = () => {
     const [currentUser, setCurrentUser] = useState(null); // Bejelentkezett user (szerepkörhöz)
     const [cvMeta, setCvMeta] = useState(null); // CV tulajdonos adatai (teacher_id, nevek)
 
+    const [imageFile, setImageFile] = useState(null);
+    const [imagePreview, setImagePreview] = useState(null);
+
+    // Képválasztás kezelése (előnézettel)
+    const handleImageChange = (e) => {
+        const file = e.target.files[0];
+        if (file) {
+            setImageFile(file);
+            setImagePreview(URL.createObjectURL(file));
+        }
+    };
+
     // Placeholders fordításhoz
     const placeholders = {
         hu: {
@@ -74,6 +86,10 @@ const EditCV = () => {
         refreshSections(newSettings.language, newSettings.long_form);
     };
 
+    const currentLabels = {
+        image: formData.language === 'en' ? "Profile Picture" : "Profilkép"
+    };
+
     useEffect(() => {
         const fetchAllData = async () => {
             const token = sessionStorage.getItem("token");
@@ -87,6 +103,8 @@ const EditCV = () => {
                 const neptun = userDataApi.user?.neptun || "Nincs megadva";
                 setUserData({ name: userDataApi.user?.name, neptun });
 
+               
+
                 // 2. CV adatok betöltése
                 const cvRes = await fetch(`http://127.0.0.1:8000/api/teacher/cv/show/${id}`, {
                     headers: { "Authorization": `Bearer ${token}` }
@@ -98,11 +116,22 @@ const EditCV = () => {
                     throw new Error("Nem sikerült betölteni a CV-t.");
                 }
 
-
+                
 
                 const cvData = await cvRes.json();
 
                 setCvMeta(cvData);
+
+                //Profilkép beállítása
+                const imagePath = cvData.teacher?.profile_image_path || 
+                    cvData.user?.teacher?.profile_image_path ||
+                    userDataApi.user?.teacher?.profile_image_path ||
+                    userDataApi.teacher?.profile_image_path;
+
+                if(imagePath){
+                    const imageUrl = imagePath.startsWith('http') ? imagePath : `http://127.0.0.1:8000/storage/${imagePath.replace(/^\//, '')}`;
+                    setImagePreview(imageUrl);
+                }
 
                 // 3. Szekciók lekérése a CV nyelve alapján
                 const sectionsRes = await fetch(`http://127.0.0.1:8000/api/teacher/cv/sections?lang=${cvData.language}&long_form=${cvData.long_form}`, {
@@ -184,11 +213,47 @@ const EditCV = () => {
         handleContentChange(sid, currentItems.length > 0 ? currentItems : [""]);
     };
 
+    const uploadProfileImage = async (token) => {
+        if (!imageFile) return true;
+        const imageFormData = new FormData();
+        imageFormData.append('image', imageFile);
+
+        try {
+            const imgResponse = await fetch('http://127.0.0.1:8000/api/teacher/profile-image', {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Accept': 'application/json'
+                },
+                body: imageFormData
+            });
+            return imgResponse.ok;
+        } catch (err) {
+            console.error("Kép feltöltési hiba:", err);
+            return false;
+        }
+    };
+
     const updateButton = async () => {
         setSaveLoading(true);
         const token = sessionStorage.getItem("token");
 
-        
+        const imageSuccess = await uploadProfileImage(token);
+        if (!imageSuccess) {
+            alert("A profilkép feltöltése nem sikerült!");
+            setSaveLoading(false);
+            return false;
+        }
+
+        const processedContents = { ...formData.contents };
+        Object.keys(processedContents).forEach(key => {
+            const val = formData.contents[key];
+            if (Array.isArray(val)) {
+                processedContents[key] = JSON.stringify(val);
+            } else {
+                processedContents[key] = typeof val === 'object' ? JSON.stringify(val) : val;
+            }
+        });
 
         try {
             const response = await fetch(`http://127.0.0.1:8000/api/teacher/cv/update/${id}`, {
@@ -238,16 +303,41 @@ const EditCV = () => {
             case 1:
                 const ownerData = formData.contents[sid] || { name: "", neptun: "" };
                 return (
-                    <div className="grid grid-cols-2 gap-4 bg-blue-50 p-4 rounded-xl border border-blue-100 shadow-sm">
-                        <div>
-                            <span className="text-xs text-blue-500 uppercase font-bold tracking-wider">{isEn ? "Name" : "Név"}</span>
-                            <p className="text-lg font-bold text-gray-800">{ownerData.name}</p>
+                    <div className="bg-blue-50 p-4 rounded-xl border border-blue-100 shadow-sm space-y-4">
+                        <div className="grid grid-cols-2 gap-4 bg-blue-50 p-4 rounded-xl border border-blue-100 shadow-sm">
+                            <div>
+                                <span className="text-xs text-blue-500 uppercase font-bold tracking-wider">{isEn ? "Name" : "Név"}</span>
+                                <p className="text-lg font-bold text-gray-800">{ownerData.name}</p>
+                            </div>
+                            <div>
+                                <span className="text-xs text-blue-500 uppercase font-bold tracking-wider">{isEn ? "Neptun" : "Neptun-kód"}</span>
+                                <p className="text-lg font-bold text-gray-800">{ownerData.neptun}</p>
+                            </div>
                         </div>
-                        <div>
-                            <span className="text-xs text-blue-500 uppercase font-bold tracking-wider">{isEn ? "Neptun" : "Neptun-kód"}</span>
-                            <p className="text-lg font-bold text-gray-800">{ownerData.neptun}</p>
+
+                        {/* Profilkép szerkesztő blokk */}
+                        <div className="border-t border-blue-200 pt-4 flex items-center space-x-4">
+                            <div className="w-16 h-16 rounded-full bg-gray-200 overflow-hidden flex items-center justify-center border border-gray-300 shrink-0">
+                                {imagePreview ? (
+                                    <img src={imagePreview} alt="Profil előnézet" className="w-full h-full object-cover" />
+                                ) : (
+                                    <span className="text-gray-400 text-xs text-center px-1">Nincs kép</span>
+                                )}
+                            </div>
+                            <div>
+                                <label className="block text-xs text-blue-500 uppercase font-bold tracking-wider mb-1">
+                                    {currentLabels.image}
+                                </label>
+                                <input 
+                                    type="file" 
+                                    accept="image/*"
+                                    onChange={handleImageChange}
+                                    className="text-sm text-gray-600 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-blue-600 file:text-white hover:file:bg-blue-700 cursor-pointer"
+                                />
+                            </div>
                         </div>
                     </div>
+                    
                 );
             case 8:
                 const contact = formData.contents[sid] || { phone: "", office: "" };
@@ -302,6 +392,15 @@ const EditCV = () => {
     const saveButton = async () => {
         setLoading(true);
 
+        const token = sessionStorage.getItem("token");
+
+        const imageSuccess = await uploadProfileImage(token);
+        if (!imageSuccess) {
+            alert("A profilkép feltöltése nem sikerült!");
+            setSaveLoading(false);
+            return;
+        }
+
         const processedContents = { ...formData.contents };
         
 
@@ -322,7 +421,7 @@ const EditCV = () => {
             contents: processedContents
         };
 
-        const token = sessionStorage.getItem("token");
+        
 
         try {
             const response = await fetch("http://127.0.0.1:8000/api/teacher/cv/store", {

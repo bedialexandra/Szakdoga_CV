@@ -1,3 +1,5 @@
+
+
 <!DOCTYPE html>
 <html lang="hu">
 <head>
@@ -5,7 +7,7 @@
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
     <style>
         /* Alapstílusok */
-        body { font-family: 'DejaVu Sans', sans-serif; line-height: 1.5; color: #333; margin: 0; padding: 0; }
+        body { font-family: 'DejaVu Sans', sans-serif; line-height: 1.2; color: #333; margin: 0; padding: 0; }
         html, body { height: 100%; margin: 0; padding: 0; }
 
         /* Oldaltörés kezelése többes generálásnál */
@@ -25,7 +27,7 @@
         /* Fejléc stílusa az új PANTONE 376 C (#A1C038) színnel */
         .header {
             border-bottom: 4px solid #A1C038;
-            padding-bottom: 12px;
+            padding-bottom: 25px;
             margin-bottom: 25px;
             display: table;
             width: 100%;
@@ -38,8 +40,24 @@
         .header-text {
             display: table-cell;
             vertical-align: middle;
-            padding-left: 20px;
+            padding-left: 40px;
         }
+
+        /*Profilkép*/
+        .header-avatar {
+            display: table-cell;
+            vertical-align: middle;
+            text-align: right;
+            width: 90px;
+        }
+        .profile-img {
+            width: 85px;
+            height: 85px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #A1C038;
+        }
+
         .name {
             font-size: 26px;
             color: #333;
@@ -47,7 +65,7 @@
             text-transform: uppercase;
             letter-spacing: 1px;
         }
-        .title-dept { font-size: 14px;
+        .title-dept { font-size: 12px;
             color: #4b5e1a;
             font-weight: bold;
             margin-top: 2px;
@@ -118,16 +136,26 @@
             $contact = $data[8] ?? null;
             $teacher =$cv->teacher;
 
+
             // Fordítás a fejléchben
             $labelTel = ($cv->language == 'en') ? 'Tel:' : 'Tel:';
             $labelOffice = ($cv->language == 'en') ? 'Office:' : 'Iroda:';
             $labelNeptun = ($cv->language == 'en') ? 'Neptun ID:' : 'Neptun:';
             $labelEmail = ($cv->language == 'en') ? 'Email:' : 'Email:';
+
+            //Profilkép útvonala
+            $profileImagePath = null;
+            if (!empty($teacher->profile_image_path)) {
+                $fullPath = storage_path('app/public/' . $teacher->profile_image_path);
+                if (file_exists($fullPath)) {
+                    $profileImagePath = $fullPath;
+                }
+            }
         @endphp
 
         <div class="header">
             <div class="header-logo">
-                <img src="{{ public_path('images/IVK_hun.png') }}" width="70" alt="Logo">
+               <img src="{{ resource_path('images/IVK_hun.png') }}" width="200" alt="Logo">
             </div>
             <div class="header-text">
                 <div class="name">{{ $personal['name'] ?? 'Név hiányzik' }}</div>
@@ -138,12 +166,18 @@
                 </div>
                 <div class="header-info">
                     @if(isset($personal['neptun'])) <strong>{{$labelNeptun}}</strong> {{ $personal['neptun'] }} @endif
-                    @if(isset($contact['phone'])) <span class="contact-divider">|</span> <strong>{{$labelTel}}</strong> {{ $contact['phone'] }} @endif
+                    @if(isset($cv->teacher->user->email)) <span class="contact-divider">|</span> <strong>{{$labelEmail}}</strong> {{ $cv->teacher->user->email }} @endif
+                    @if(isset($contact['phone'])) <span class="contact-divider">|</span></br> <strong>{{$labelTel}}</strong> {{ $contact['phone'] }} @endif
                     @if(isset($contact['office'])) <span class="contact-divider">|</span> <strong>{{$labelOffice}}</strong> {{ $contact['office'] }} @endif
-                    @if(isset($personal['email'])) <span class="contact-divider">|</span> <strong>{{$labelEmail}}</strong> {{ $personal['email'] }} @endif
+
                 </div>
             </div>
 
+            @if($profileImagePath)
+                <div class="header-avatar">
+                    <img src="{{ $profileImagePath}}" class="profile-img" alt="Profilkép">
+                </div>
+            @endif
         </div>
 
         <div class="content">
@@ -165,22 +199,22 @@
                 @endphp
 
                 @if(isset($data[$sectionId]) && !in_array($sectionId, [1, 8]))
-            <div class="section-wrapper"> <div class="section-title">{{ $displayName }}</div>
-                <div class="section-body">
-                    @php $content = $data[$sectionId]; @endphp
+                    <div class="section-wrapper"> <div class="section-title">{{ $displayName }}</div>
+                        <div class="section-body">
+                            @php $content = $data[$sectionId]; @endphp
 
-                    @if(is_array($content))
-                        <ul>
-                            @foreach($content as $item)
-                                <li><span>{{ is_array($item) ? implode(' - ', $item) : $item }}</span></li>
-                            @endforeach
-                        </ul>
-                    @else
-                        {{ $content }}
-                    @endif
-                </div>
-            </div>
-        @endif
+                            @if(is_array($content))
+                                <ul>
+                                    @foreach($content as $item)
+                                        <li><span>{{ is_array($item) ? implode(' - ', $item) : $item }}</span></li>
+                                    @endforeach
+                                </ul>
+                            @else
+                                {{ $content }}
+                            @endif
+                        </div>
+                    </div>
+                @endif
             @endforeach
         </div>
     </div>

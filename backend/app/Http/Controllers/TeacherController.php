@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Models\Teacher;
 use App\Models\CV;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 class TeacherController extends Controller
 {
@@ -50,5 +51,47 @@ class TeacherController extends Controller
         }
     }
 
+
+    public function uploadProfilePicture(Request $request)
+    {
+        $request->validate([
+            'image' => 'required|image|mimes:jpeg,png,jpg,webp|max:2048',
+        ]);
+
+        $user = auth()->user();
+        $teacher = $user->teacher;
+
+        // Ellenőrzés: Létezik-e oktatói profil?
+        if (!$teacher) {
+            return response()->json(['message' => 'Oktatói profil nem található.'], 404);
+        }
+
+        try {
+            // Régi kép törlése, ha létezik
+            if ($teacher->profile_image_path && Storage::disk('public')->exists($teacher->profile_image_path)) {
+                Storage::disk('public')->delete($teacher->profile_image_path);
+            }
+
+            // Új kép mentése
+            $path = $request->file('image')->store('profile_images', 'public');
+
+            // Adatbázis frissítése
+            $teacher->update([
+                'profile_image_path' => $path,
+            ]);
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Profilkép sikeresen feltöltve!',
+                'image_url' => asset('storage/' . $path)
+            ], 200);
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'message' => 'Hiba történt a kép mentése során.',
+                'error' => $e->getMessage()
+            ], 500);
+        }
+    }
 
 }

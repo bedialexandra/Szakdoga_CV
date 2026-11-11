@@ -16,6 +16,7 @@ class Teacher extends Model
         'user_id',
         'position',
         'department',
+        'profile_image_path',
     ];
 
     /**

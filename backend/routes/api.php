@@ -36,6 +36,8 @@ Route::middleware('auth:sanctum')->group(function () {
             // Irányítópult adatok lekérése (CV-k listája)
             Route::get('/dashboard', [TeacherController::class, 'index']);
 
+            Route::post('/profile-image', [TeacherController::class, 'uploadProfilePicture']);
+
             // Hozzáférés a CV-khez
             Route::prefix('cv')->group(function (){
 
@@ -50,6 +52,8 @@ Route::middleware('auth:sanctum')->group(function () {
 
                 Route::get('/templates', [TemplateController::class, 'index']);
                 //Route::get('/{cv}/generate', [\App\Http\Controllers\CVController::class, 'generatePdf']);
+
+
             });
         });
 

@@ -16,6 +16,7 @@ return new class extends Migration
             $table->foreignId('user_id')->unique()->constrained('users');
             $table->string('position', 100)->nullable();
             $table->string('department', 100)->nullable();
+            $table->string('profile_image_path')->nullable();
             $table->timestamps();
         });
 
