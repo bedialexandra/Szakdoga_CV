@@ -31,10 +31,9 @@ class SendCvUpdateReminders extends Command
     {
         // 1 éve nem frissített CV-k keresése
         $oneYearAgo = Carbon::now()->subYear(); // 1 évvel ezelőtti dátum 00:00:00 órakkor
-       // $oneYearAgoEnd = Carbon::now()->subYear()->endOfDay(); // 1 évvel ezelőtti dátum 23:59:59 órakkor
 
         $cvs = Cv::where('updated_at', '<=', $oneYearAgo)
-                 ->with('teacher.user') // Csatoljuk a teacher modellt az e-mail címhez
+                 ->with('teacher.user') // Csatolja a teacher modellt az e-mail címhez
                  ->get();
 
 

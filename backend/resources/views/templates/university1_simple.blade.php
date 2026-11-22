@@ -10,8 +10,8 @@
         body { font-family: 'DejaVu Sans', sans-serif; line-height: 1.2; color: #333; margin: 0; padding: 0; }
         html, body { height: 100%; margin: 0; padding: 0; }
 
-        /* Oldaltörés kezelése többes generálásnál */
-        .cv-container { page-break-after: avoid; padding: 30px;}
+
+        .cv-container { page-break-after: always; padding: 30px;}
         .cv-container:last-child { page-break-after: avoid; }
         .content-table {
             width: 100%;
@@ -24,7 +24,7 @@
             padding-bottom: 20px; /* Minimum távolság a szekciók között */
         }
 
-        /* Fejléc stílusa az új PANTONE 376 C (#A1C038) színnel */
+        /* Fejléc stílusa*/
         .header {
             border-bottom: 4px solid #A1C038;
             padding-bottom: 25px;
@@ -35,7 +35,7 @@
         .header-logo {
             display: table-cell;
             vertical-align: middle;
-            width: 80px; /* Logó szélessége */
+            width: 80px;
         }
         .header-text {
             display: table-cell;
@@ -79,15 +79,14 @@
             color: #A1C038;
         }
 
-        /* Szekció címek a megadott zöld kiemeléssel */
+        /* Szekció címek */
         .section-title {
-            background: #f1f8e4; /* Halványított zöld a háttérnek */
+            background: #f1f8e4;
             padding: 8px 12px;
             font-weight: bold;
             margin-top: 22px;
             border-left: 5px solid #A1C038;
-            color: #4b5e1a; /* Sötétebb zöld a szövegnek az olvashatóságért */
-            font-size: 14px;
+            color: #4b5e1a;
             text-transform: uppercase;
         }
 
@@ -114,7 +113,8 @@
         }
         ul li span {
             color: #333;
-        } /* A felsorolás jele zöld, a szöveg fekete marad */
+        }
+
         p {
             margin: 5px 0;
         }
@@ -186,7 +186,6 @@
                     $sectionId=(int)$section->id;
                     $isLongForm=(int)$cv->long_form===1;
                     // Hossz szűrés: 0 = rövid, 1 = hosszú
-                    // Példaként: 3 (Publikációk), 4 (Kutatás), 10 (Konferenciák) csak hosszúban jelenik meg
                     $onlyLongSections = [ 4, 5, 9];
                     if (!$isLongForm && in_array($sectionId, $onlyLongSections)) {
                         continue;

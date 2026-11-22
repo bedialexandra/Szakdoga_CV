@@ -7,7 +7,7 @@
         @page { margin: 0; }
         body { font-family: 'DejaVu Sans', sans-serif; margin: 0; padding: 0; color: #333; font-size: 15px; }
 
-        /* Minden CV külön, izolált egység */
+
         .cv-container {
             page-break-after: always;
             position: relative;
@@ -23,11 +23,7 @@
             position: absolute; left: 0; top: 0; bottom: 0;
             width: 200px; background-color: #f8faf4;
             padding: 30px 20px; border-right: 2px solid #A1C038;
-            /*float: left;
-            width: 200px;
-            background-color: #f8faf4;
-            padding: 30px 20px;
-            border-right: 2px solid #A1C038;*/
+
         }
 
         /* Fő tartalom eltolva */
@@ -35,7 +31,7 @@
 
         /*Profilkép*/
         .header-avatar {
-            /*display: table-cell;*/
+
             vertical-align: middle;
             text-align: right;
             width: 90px;
@@ -128,11 +124,11 @@
             @foreach($sections as $section)
                 @php
                     $sId = (int)$section->id;
-                    // Hossz szűrés (adatbázisod alapján: 4=Publikációk, 5=Kutatás)
+                    // Hossz szűrés
                     $onlyLongSections = [4, 5];
                     if ($cv->long_form == 0 && in_array($sId, $onlyLongSections)) continue;
 
-                    // Sidebarban már szereplő elemek kihagyása (1=Személyes, 8=Elérhetőség, 6=Nyelvek)
+
                     if (in_array($sId, [1, 8, 6])) continue;
 
                     $displayName = ($isEn && !empty($section->section_name_en))

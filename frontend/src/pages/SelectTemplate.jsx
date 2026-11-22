@@ -45,13 +45,7 @@ const SelectTemplate = () => {
         fetchTemplates();
     }, [selectedIds ,navigate]);
 
-    /*const handleGenerate = (templateView) => {
-        const token = localStorage.getItem("token");
-        const ids = selectedIds.join(',');
-        
-        // A template_view (pl. templates.university1_short) paramétert küldjük el
-        window.open(`http://127.0.0.1:8000/cv/preview/${selectedIds[0]}?template=${templateView}&token=${token}`, '_blank');
-    };*/
+    
 
     const handleGenerate = (templateView) => {
         const token = sessionStorage.getItem("token");
@@ -71,8 +65,7 @@ const SelectTemplate = () => {
                         <p className="text-sm text-gray-600">{tpl.description}</p>
                         <button 
                             onClick={() => handleGenerate(tpl.template_view)}
-                            className="mt-4 bg-blue-600 text-white px-4 py-2 rounded"
-                        >
+                            className="mt-4 bg-blue-600 text-white px-4 py-2 rounded">
                             Megtekintés / PDF
                         </button>
                     </div>

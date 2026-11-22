@@ -42,7 +42,7 @@ class CV extends Model
 
     public function user(): BelongsTo
     {
-        // Ha a cvs táblában a külső kulcs neve 'user_id', akkor így:
+
         return $this->belongsTo(User::class, 'user_id');
     }
 

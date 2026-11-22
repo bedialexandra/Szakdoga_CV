@@ -15,10 +15,10 @@ class CVController extends Controller
     public function show($id)
     {
 
-        //try {
+
             $user = Auth::user();
 
-            // Itt a 'teacher.user' kapcsolatot is betöltjük (Eager Loading)
+            // teacher.user kapcsolatot is betölti
             $query = Cv::with(['contents', 'teacher.user']);
 
             if ($user->role !== 'admin') {
@@ -37,84 +37,23 @@ class CVController extends Controller
             $response = $cv->toArray();
             $response['contents'] = $formattedContents;
 
-            // Hozzáadjuk az oktató adatait a válaszhoz, hogy a frontend ezt használhassa
+            // Hozzáadja az oktató adatait a válaszhoz, hogy a frontend használhassa
             $response['teacher_name'] = $cv->teacher->user->name;
             $response['teacher_neptun'] = $cv->teacher->neptun;
 
             return response()->json($response);
 
-            // 1. Ellenőrizzük, hogy be van-e jelentkezve a biztonság kedvéért
-            /*if (!$user) {
-                return response()->json(['message' => 'Nincs bejelentkezve'], 401);
-            }
-
-            // 2. Lekérdezés összeállítása
-            $query = Cv::with(['contents', 'teacher.user']);
-
-            // Ha az illető NEM admin, akkor szűrünk a saját tanári profiljára
-            if ($user->role !== 'admin') {
-                $query->whereHas('teacher', function($q) use ($user) {
-                    $q->where('user_id', $user->id);
-                });
-            }
-
-            // 3. Rekord keresése
-            $cv = $query->find($id);
-
-            if (!$cv) {
-                return response()->json(['message' => 'Önéletrajz nem található vagy nincs hozzá jogosultsága'], 404);
-            }
-
-            // 4. Formázás (Szekciók rendszerezése)
-            $formattedContents = [];
-            if ($cv->contents) {
-                foreach ($cv->contents as $content) {
-                    $formattedContents[$content->section_id] = $content->content_text;
-                }
-            }
-
-            $response = $cv->toArray();
-            $response['contents'] = $formattedContents;
-
-            return response()->json($response);
-
-        } catch (\Exception $e) {
-            // Ez segít látni a pontos hibát a Network tabon a "Preview" fülön!
-            return response()->json([
-                'success' => false,
-                'message' => 'Szerver hiba: ' . $e->getMessage()
-            ], 500);
-        }*/
-
-
-        // Lekérjük a CV-t a tartalmakkal együtt
-        /*$cv = Cv::with('contents')->whereHas('teacher', function($query){
-            $query->where('user_id', Auth::id());
-        })->findOrFail($id);
-
-        // Átalakítjuk a contents listát egy kulcs-érték páros objektummá
-        // Így a frontendnek nem kell keresgélnie: [id] => tartalom
-        $formattedContents = [];
-        foreach ($cv->contents as $content) {
-            $formattedContents[$content->section_id] = $content->content_text;
-        }
-
-        // Kicseréljük a gyűjteményt a formázott objektumra a válaszban
-        $response = $cv->toArray();
-        $response['contents'] = $formattedContents;
-
-        return response()->json($response);*/
     }
 
     public function storeCv(Request $request) {
         $user = $request->user();
 
-        // Ha admin próbálkozna, utasítsuk el (vagy kezeljük le)
+        // Ha admin próbálkozna, elutasítja vagy lekezeli
         if ($user->role === 'admin') {
             return response()->json(['success' => false, 'message' => 'Admin nem hozhat létre CV-t'], 403);
         }
 
-        //$teacher = $user->teacher;
+
 
         $request->validate([
             'language' => 'required|in:hu,en',
@@ -126,9 +65,8 @@ class CVController extends Controller
 
         try {
             return DB::transaction(function () use ($request, $user) {
-                //$user = Auth::user();
-                //$teacherId=null;
-                // Megkeressük a tanár rekordot a user_id alapján
+
+                // Megkeresi a tanár rekordot a user_id alapján
                 $teacher = DB::table('teachers')->where('user_id', $user->id)->first();
 
                 if (!$teacher) {
@@ -137,7 +75,7 @@ class CVController extends Controller
 
 
 
-                // 1. Létrehozzuk a CV rekordot
+                // Létrehozza a CV rekordot
                 $cvId = DB::table('cvs')->insertGetId([
                     'teacher_id' => $teacher->id,
                     'template_id' => $request->template_id ?? 1,
@@ -148,7 +86,7 @@ class CVController extends Controller
                     'updated_at' => now(),
                 ]);
 
-                // 2. Elmentjük a szekciók tartalmait a cv_contents táblába
+                // Elmenti a szekciók tartalmait a cv_contents táblába
                 foreach ($request->contents as $sectionId => $text) {
                     if (/*!empty($text)*/ $text !== null && $text !== '') { // Csak azt mentjük, ami nem üres
 
@@ -180,7 +118,7 @@ class CVController extends Controller
             ], 500);
         }
 
-        //return response()->json(['success' => true, 'cv_id' => $cv->id]);
+
     }
 
     // CV frissítése
@@ -195,22 +133,22 @@ class CVController extends Controller
 
         try {
             return DB::transaction(function () use ($request, $cv) {
-                // 1. Alapadatok frissítése
+                // Alapadatok frissítése
                 $cv->update([
                     'language' => $request->language,
                     'long_form' => $request->long_form,
                     'template_id' => $request->template_id ?? 1,
                 ]);
 
-                // 2. Adatok előkészítése
+                // Adatok előkészítése
                 $contents = $request->contents;
 
-                // HA a frontend stringként küldte a JSON-t, alakítsuk vissza tömbbé
+                // Ha a frontend stringként küldte a JSON-t, visszaalakítja tömbbé
                 if (is_string($contents)) {
                     $contents = json_decode($contents, true);
                 }
 
-                // Csak akkor törlünk és mentünk, ha érvényes adatunk van
+                // Csak akkor törli és menti ha érvényes adat van
                 if (!empty($contents) && is_array($contents)) {
 
                     // Régi tartalmak törlése
@@ -219,7 +157,7 @@ class CVController extends Controller
                     // Új tartalmak mentése
                     foreach ($contents as $sectionId => $value) {
                         if ($value !== null) {
-                            // Ha a value tömb (lista), JSON-né alakítjuk az adatbázis számára
+                            // Ha a value tömb (lista), JSON-né alakítja az adatbázis számára
                             $finalText = is_array($value) ? json_encode($value, JSON_UNESCAPED_UNICODE) : $value;
 
                             $cv->contents()->create([
@@ -254,7 +192,7 @@ class CVController extends Controller
 
         if (!$isLong) {
             $query->whereIn('id', $shortIds);
-            // Sorrendbe rakjuk, ahogy kérted: Személyes adatok, Elérhetőség, Tanulmányok...
+            //Rövid verzió szekciói
             $query->orderByRaw("FIELD(id, 1, 2, 3, 6, 7, 9, 8)");
         } else {
             // Hosszú verziónál minden kell
@@ -278,7 +216,8 @@ class CVController extends Controller
             $query->where('user_id', Auth::id());
         })->findOrFail($id);
 
-        $cv->delete(); // Ez törli a kapcsolódó cv_contents sorokat is, ha be van állítva a cascade törlés!
+        // Törli a kapcsolódó cv_contents sorokat is, ha be van állítva a cascade törlés!
+        $cv->delete();
 
         return response()->json(['success' => true]);
     }
@@ -287,29 +226,28 @@ class CVController extends Controller
 
         $user = auth()->user();
 
-        // 1. Lekérdezés indítása
+        // Lekérdezés indítása
         $query = Cv::query();
 
-        // 2. Ha NEM admin, akkor csak a sajátját engedjük
+        // Ha nem admin, akkor csak a sajátját engedi
         if ($user->role !== 'admin') {
             $query->whereHas('teacher', function($q) use ($user) {
                 $q->where('user_id', $user->id);
             });
         }
 
-        // 3. Megkeressük a CV-t (vagy 404, ha nincs meg/nincs jog)
+        // Megkeresi a CV-t (vagy 404, ha nincs meg/nincs jog)
         $cv = $query->findOrFail($id);
 
-        // Keressük meg a CV-t, ellenőrizve, hogy a tanárhoz tartozik-e
-        /*$cv = Cv::whereHas('teacher', function($query) {
-            $query->where('user_id', auth()->id());
-        })->findOrFail($id);*/
+
 
         // Státusz átírása
         $cv->status = 'finalized';
-        $success = $cv->save(); // Vagy $cv->update(['status' => 'finalized']);
+        $success = $cv->save();
 
         if ($success) {
+            $redirectUrl = ($user->role === 'admin') ? route('admin.teachers.show', $cv->teacher_id) : route('teacher.dashboard');
+
             return response()->json([
                 'success' => true,
                 'message' => 'Önéletrajz véglegesítve!',

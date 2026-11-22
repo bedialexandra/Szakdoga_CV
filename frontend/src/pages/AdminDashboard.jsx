@@ -20,7 +20,7 @@ const AdminDashboard = () => {
     console.log("Dashboard betöltése elindult");
 
     useEffect(() => {
-        // Ellenőrizzük, hogy admin-e az illető
+        // Ellenőrizzük, hogy admin
         const role = sessionStorage.getItem("role");
         const token = sessionStorage.getItem("token");
         console.log("Token állapota:", token ? "Van token" : "Nincs token");
@@ -62,7 +62,6 @@ const AdminDashboard = () => {
         
         let valA, valB;
 
-        // Mivel a név a user objektumban van, speciálisan kezeljük
         if (sortConfig.key === 'name') {
             valA = a.user?.name?.toLowerCase() || "";
             valB = b.user?.name?.toLowerCase() || "";
@@ -75,13 +74,6 @@ const AdminDashboard = () => {
         if (valA > valB) return sortConfig.direction === 'asc' ? 1 : -1;
         return 0;
         
-        /*if (a[sortConfig.key] < b[sortConfig.key]) {
-            return sortConfig.direction === 'asc' ? -1 : 1;
-        }
-        if (a[sortConfig.key] > b[sortConfig.key]) {
-            return sortConfig.direction === 'asc' ? 1 : -1;
-        }
-        return 0;*/
     });
 
     if (loading) return <div className="text-center mt-20 font-bold">Betöltés...</div>;

@@ -11,27 +11,13 @@ Route::get('/', function () {
     return view('welcome');
 });
 
-//Route::post('/login', [AuthController::class, 'login'])->name('login');
-//Route::get('/cv/preview/{cv}', [PdfController::class, 'showPdf']);
+
 
 Route::middleware(['auth'])->group(function () {
 
     // Oktató: saját CV kezelése
     Route::prefix('teacher')->group(function () {
         Route::get('/dashboard', [TeacherController::class, 'index'])->name('teacher.dashboard');
-
-        // Önéletrajz létrehozása
-        /*Route::get('/cv/create', [CVController::class, 'create'])->name('cv.create');
-        Route::post('/cv/store', [CVController::class, 'store'])->name('cv.store');
-
-        // Önéletrajz szerkesztése
-        Route::get('/cv/{cv}', [CVController::class, 'edit'])->name('cv.edit');
-        Route::put('/cv/{cv}', [CVController::class, 'update'])->name('cv.update');*/
-
-
-
-        // Önéletrajz PDF generálása
-        //Route::get('/cv/{cv}/generate', [CVController::class, 'generatePdf'])->name('cv.generate');
     });
 
     // Admin

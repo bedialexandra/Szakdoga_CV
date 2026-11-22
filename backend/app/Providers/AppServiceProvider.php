@@ -15,7 +15,7 @@ class AppServiceProvider extends ServiceProvider
     }
 
     protected $policies = [
-        // Ide illessze be a CV Policy regisztrációját
+
         CV::class => CvPolicy::class,
     ];
 

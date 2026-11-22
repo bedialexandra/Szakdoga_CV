@@ -25,8 +25,7 @@ class CVFactory extends Factory
         return [
             // Hozzárendelés Teacher-hez
             'teacher_id' => Teacher::factory(),
-            // Hozzárendelés Template-hez
-            //'template_id' => Template::factory(),
+
 
             'language' => $this->faker->randomElement(['hu', 'en']),
             'long_form' => $this->faker->boolean(),

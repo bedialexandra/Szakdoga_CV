@@ -29,7 +29,7 @@ const Login = () => {
             const data = await response.json();
 
             if(data.success){
-                //localStorage.setItem("token", data.token);
+                
                 sessionStorage.setItem("token", data.token);
                 sessionStorage.setItem("role", data.role);
                 if(data.role === "admin"){
@@ -38,7 +38,6 @@ const Login = () => {
                 else{
                     navigate("/");
                 }
-                
             }
             else{
                 setError(data.message || "Hibás adatok");

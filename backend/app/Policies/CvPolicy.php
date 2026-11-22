@@ -18,8 +18,7 @@ class CvPolicy
 
     public function manage(User $user, CV $cv): bool
     {
-        // Csak akkor engedélyezett, ha a bejelentkezett felhasználó Teacher ID-je
-        // megegyezik a CV-hez tartozó Teacher ID-vel.
+        // Csak akkor engedélyezett, ha a bejelentkezett felhasználó Teacher ID-je megegyezik a CV-hez tartozó Teacher ID-vel.
         return $user->teacher->id === $cv->teacher_id;
     }
 }

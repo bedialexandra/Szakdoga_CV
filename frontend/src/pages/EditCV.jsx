@@ -28,7 +28,7 @@ const EditCV = () => {
         }
     };
 
-    // Placeholders fordításhoz
+    // Placeholderek fordításhoz
     const placeholders = {
         hu: {
             8: { phone: "Telefonszám (pl. +36 30...)", office: "Iroda helyszíne (pl. A/123)" },
@@ -61,7 +61,7 @@ const EditCV = () => {
             const data = await res.json();
             setSections(data);
 
-            // Megnézzük, van-e olyan új szekció, ami még nincs a contents-ben
+            // Megnézi, van-e olyan új szekció, ami még nincs a contents-ben
             setFormData(prev => {
                 const updatedContents = { ...prev.contents };
                 data.forEach(s => {
@@ -82,7 +82,7 @@ const EditCV = () => {
     const handleSettingsChange = (field, value) => {
         const newSettings = { ...formData, [field]: value };
         setFormData(newSettings);
-        // Frissítjük a szekciókat az új beállítások alapján
+        // Frissíti a szekciókat az új beállítások alapján
         refreshSections(newSettings.language, newSettings.long_form);
     };
 
@@ -94,7 +94,7 @@ const EditCV = () => {
         const fetchAllData = async () => {
             const token = sessionStorage.getItem("token");
             try {
-                // 1. Felhasználói adatok (Neptun a useren belül)
+                // Felhasználói adatok (Neptun a useren belül)
                 const userRes = await fetch("http://127.0.0.1:8000/api/user", {
                     headers: { "Authorization": `Bearer ${token}` }
                 });
@@ -105,13 +105,13 @@ const EditCV = () => {
 
                
 
-                // 2. CV adatok betöltése
+                // CV adatok betöltése
                 const cvRes = await fetch(`http://127.0.0.1:8000/api/teacher/cv/show/${id}`, {
                     headers: { "Authorization": `Bearer ${token}` }
                 });
 
                 if (!cvRes.ok) {
-                    const errorLog = await cvRes.text(); // Ha 500-as hiba van, itt a HTML
+                    const errorLog = await cvRes.text(); // Ha 500-as hiba van
                     console.error("Szerver hiba:", errorLog);
                     throw new Error("Nem sikerült betölteni a CV-t.");
                 }
@@ -133,14 +133,14 @@ const EditCV = () => {
                     setImagePreview(imageUrl);
                 }
 
-                // 3. Szekciók lekérése a CV nyelve alapján
+                // Szekciók lekérése a CV nyelve alapján
                 const sectionsRes = await fetch(`http://127.0.0.1:8000/api/teacher/cv/sections?lang=${cvData.language}&long_form=${cvData.long_form}`, {
                     headers: { "Authorization": `Bearer ${token}` }
                 });
                 const sectionsData = await sectionsRes.json();
                 setSections(sectionsData);
 
-                // 4. Tartalom feldolgozása (JSON parse a listákhoz)
+                // Tartalom feldolgozása (JSON parse a listákhoz)
                 const processedContents = {};
                 sectionsData.forEach(section => {
                     const sid = parseInt(section.id);
@@ -161,11 +161,11 @@ const EditCV = () => {
                         // Listák kezelése
                         try {
                             if(typeof rawVal === 'string' && (rawVal.startsWith('[') || rawVal.startsWith('"'))){
-                                 // Megpróbáljuk parsolni, ha JSON string
+                                 // Átalakítja (JSON string-é)
                                 const parsed = JSON.parse(rawVal);
                                 processedContents[sid] = Array.isArray(parsed) ? parsed : [parsed];
                             } else{
-                                // Ha nem JSON string, de van értéke, tegyük tömbbe
+                                // Ha nem JSON string, de van értéke, beleteszi egy tömbbe
                                 processedContents[sid] = rawVal ? [rawVal] : [""];
                             }
                            
@@ -257,7 +257,7 @@ const EditCV = () => {
 
         try {
             const response = await fetch(`http://127.0.0.1:8000/api/teacher/cv/update/${id}`, {
-                method: "PUT", // Vagy POST, ha a Laravel route úgy van beállítva
+                method: "PUT", 
                 headers: {
                     "Content-Type": "application/json",
                     "Authorization": `Bearer ${token}`,
@@ -273,17 +273,16 @@ const EditCV = () => {
             if (response.ok) {
                 //alert("Sikeres mentés!");
 
-                // Ellenőrizzük, ki mentett
+                // Ellenőrizi a mentést (ki mentett)
                 if (currentUser?.role === 'admin') {
                     // Ha admin, akkor vissza az oktató listájához
-                    // Feltételezve, hogy tárolod valahol az oktató ID-ját (pl. a CV adatból)
                     navigate(`/teacher/dashboard/${cvMeta.teacher_id}`);
-                    //navigate(`/teacher/dashboard/${teacher.id}`)
+                    
                 } else {
                     // Ha oktató, akkor a saját főoldalára
                     navigate('/');
                 }
-                //navigate("/");
+                
             } else {
                 const err = await response.json();
                 alert("Hiba a mentés során!");
@@ -356,7 +355,7 @@ const EditCV = () => {
                     </div>
                 );
             default:
-                //const items = formData.contents[sid] || [""];
+                
                 const items = Array.isArray(formData.contents[sid]) 
                     ? formData.contents[sid] 
                     : (formData.contents[sid] ? [formData.contents[sid]] : [""]);
@@ -431,24 +430,24 @@ const EditCV = () => {
                     "Authorization": `Bearer ${token}`,
                     "Accept": "application/json"
                 },
-                body: JSON.stringify(/*formData*/payload)
+                body: JSON.stringify(payload)
             });
 
             const data = await response.json();
             if (data.success) {
                 //alert("Sikeres mentés!");
 
-                // Ellenőrizzük, ki mentett
+                // Ellenőrizi ki mentett
                 if (currentUser?.role === 'admin') {
                     // Ha admin, akkor vissza az oktató listájához
-                    // Feltételezve, hogy tárolod valahol az oktató ID-ját (pl. a CV adatból)
+                    
                     navigate(`/teacher/dashboard/${cvMeta.teacher_id}`);
-                    //navigate(`/teacher/dashboard/${teacher.id}`)
+                    
                 } else {
                     // Ha oktató, akkor a saját főoldalára
                     navigate('/');
                 }
-                //navigate("/");
+               
             } else {
                 alert("Hiba történt a mentés során.");
             }
@@ -482,6 +481,12 @@ const EditCV = () => {
 
             if(response.ok){
                 alert("Sikeres véglegesítés!");
+                if(data.redirect_url){
+                    window.location.href = data.redirect_url;
+                }
+                else{
+                    navigate("/");
+                }
                 navigate("/");
             }
         } catch(err){

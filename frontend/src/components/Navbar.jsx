@@ -21,7 +21,7 @@ const Navbar = () => {
                     <img src={logo} alt="logo" className="h-14"/>
                     
                     <div className="flex items-center md:order-2 space-x-4">
-                        {/* Profilkép dekorációnak */}
+                        {/* Profilkép*/}
                         <div className="flex items-center">
                             <img src={profil} alt="profile" className="w-8 h-8 rounded-full border border-gray-300" />
                         </div>

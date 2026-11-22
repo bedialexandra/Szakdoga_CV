@@ -25,7 +25,7 @@ class TeacherController extends Controller
 
         // Az Oktató modellek és CV-k lekérése
         try {
-            // A Teacher modell lekérése az User modellből (feltételezzük az 1:1 relációt)
+            // A Teacher modell lekérése az User modellből
             $teacher = $user->teacher;
 
             if (!$teacher) {

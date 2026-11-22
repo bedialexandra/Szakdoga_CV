@@ -16,7 +16,7 @@ Route::post('/login', [AuthController::class, 'login'])->name('login');
 
 Route::get('/teacher/cv/generatepdf', [PdfController::class, 'generatePdf']);
 
-// VÉDETT ÚTVONALAK (Token alapú hitelesítés)
+// Védett útvonalak (Token alapú hitelesítés)
 // Az 'auth:sanctum' middleware ellenőrzi, hogy érvényes Bearer Token szerepel-e a fejlécben.
 Route::middleware('auth:sanctum')->group(function () {
 
@@ -48,10 +48,10 @@ Route::middleware('auth:sanctum')->group(function () {
                 Route::put('/update/{id}', [CVController::class, 'update']);
                 Route::delete('/delete/{id}', [CVController::class, 'destroy']);
                 Route::post('/finalize/{id}', [CVController::class, 'finalize']);
-                //Route::get('/preview/{id}', [PdfController::class, 'showPdf']);
+
 
                 Route::get('/templates', [TemplateController::class, 'index']);
-                //Route::get('/{cv}/generate', [\App\Http\Controllers\CVController::class, 'generatePdf']);
+
 
 
             });
@@ -73,7 +73,6 @@ Route::middleware('auth:sanctum')->group(function () {
     });
 
     // Admin
-    // Az 'admin' alias a Kernel.php-ban regisztrált AdminMiddleware-t jelenti.
     Route::middleware('role:admin')->prefix('admin')->group(function () {
         Route::get('/dashboard', [AdminController::class, 'index']);
 

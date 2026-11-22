@@ -19,19 +19,6 @@ class AuthController extends Controller
         $user = User::where('neptun', $neptun)->first();
 
         // Felhasználó ellenőrzése
-        /*if (!$user || !Auth::attempt(['neptun' => $neptun, 'password' => $password])) {
-
-             if (!Auth::attempt(['neptun' => $neptun, 'password' => $password])) {
-                 return response()->json([
-                     'success' => false,
-                     'message' => 'Hibás Neptun kód vagy jelszó.'
-                 ], 401);
-             }
-
-
-             $user = Auth::user();
-        }*/
-
         if (!$user || !Hash::check($password, $user->password)) { // <-- Jelszó ellenőrzése Hash::check-kel
             return response()->json([
                 'success' => false,

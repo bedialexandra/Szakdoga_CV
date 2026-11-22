@@ -16,11 +16,11 @@ class PdfController extends Controller
 
         $templateView = $request->query('template', 'templates.university1_short');
 
-        // Lekérjük a konkrét önéletrajzhoz tartozó összes tartalmi elemet
+        // Lekéri a konkrét önéletrajzhoz tartozó összes tartalmi elemet
         $contents = DB::table('cv_contents')->where('cv_id', $id)->get();
 
 
-        // Átalakítjuk egy könnyen kezelhető tömbbé: [section_id => content_text]
+        // Átalakítja egy könnyen kezelhető tömbbé
         $formattedContents = [];
         foreach ($contents as $c) {
             $formattedContents[$c->section_id] = json_decode($c->content_text, true);
@@ -30,16 +30,10 @@ class PdfController extends Controller
 
         $template = DB::table('templates')->where('id', 1)->first();
 
-        /*$pdf = Pdf::loadView('templates.university1_short', [
-            'cv' => $cv,
-            'data' => $formattedContents, // Ezt adjuk át a Blade-nek
-            'sections' => $allSections
-        ]);
 
-        */ // 'stream' a böngészőben nyitja meg, 'download' letölti
         $pdf=  Pdf::loadView($template->template_view, [
             'cv' => $cv,
-            'data' => $formattedContents, // Ezt adjuk át a Blade-nek
+            'data' => $formattedContents, // Ezt adja át a Blade-nek
             'sections' => $allSections
         ]);
 
@@ -66,7 +60,7 @@ class PdfController extends Controller
                 } else{
                     $formatted[$content->section_id] = $decoded;
                 }
-                //$formatted[$content->section_id] = is_array($decoded) ? $decoded : [$decoded];
+
             }
             $allData[$cv->id] = $formatted;
         }

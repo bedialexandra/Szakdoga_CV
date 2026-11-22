@@ -25,13 +25,6 @@ const NewCV = () => {
             const token = sessionStorage.getItem("token");
             try {
 
-                /*const userUrl = id 
-                    ? `http://127.0.0.1:8000/api/admin/teacher-dashboard/${id}` 
-                    : "http://127.0.0.1:8000/api/user";
-
-                const userResponse = await fetch(userUrl, {
-                    headers: { "Authorization": `Bearer ${token}` }
-                });*/
 
                 const userResponse = await fetch("http://127.0.0.1:8000/api/user", {
                     headers: { "Authorization": `Bearer ${token}` }
@@ -61,7 +54,7 @@ const NewCV = () => {
 
                 const initialContents = {};
 
-                // ELLENŐRZÉS: Csak akkor dolgozzunk vele, ha tömb
+                // Elenőrzés: tömb-e
                 if (Array.isArray(data)) {
                     setSections(data);
                     
@@ -195,10 +188,10 @@ const NewCV = () => {
                      
                 );
 
-            case 8: // Elérhetőség - Bontott
+            case 8: // Elérhetőség 
                 
                 const contact = formData.contents[sid] || { phone: "", office: "" };
-                // Kiválasztjuk az aktuális nyelvhez tartozó elérhetőség placeholder objektumot
+                // Kiválasztja az aktuális nyelvhez tartozó elérhetőség placeholder objektumot
                 const contactPlaceholders = placeholders[formData.language]?.[8] || { phone: "Telefonszám", office: "Iroda" };
 
                 
@@ -207,14 +200,14 @@ const NewCV = () => {
                     <div className="grid grid-cols-2 gap-4">
                         <input
                             type="tel"
-                            value={contact.phone} // Ne felejtsd el a value-t is bekötni!
+                            value={contact.phone} 
                             placeholder={contactPlaceholders.phone} 
                             className="border p-2 rounded w-full focus:ring-2 focus:ring-blue-500 outline-none"
                             onChange={(e) => handleContentChange(sid, { ...contact, phone: e.target.value })}
                         />
                         <input 
                             type="text"
-                            value={contact.office} // Ne felejtsd el a value-t is bekötni!
+                            value={contact.office} 
                             placeholder={contactPlaceholders.office} 
                             className="border p-2 rounded w-full focus:ring-2 focus:ring-blue-500 outline-none"
                             onChange={(e) => handleContentChange(sid, { ...contact, office: e.target.value })}
@@ -245,7 +238,7 @@ const NewCV = () => {
                                 <div key={index} className="flex gap-2 items-start">
                                     <textarea
                                         className="w-full p-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-400 outline-none transition resize-none"
-                                        rows="2" // Kisebb magasság, ahogy kérted
+                                        rows="2" 
                                         placeholder={`${placeholders[formData.language]?.[sid] || "Elem"} ${index + 1}.`}
                                         value={item}
                                         onChange={(e) => handleListChange(sid, index, e.target.value)}
@@ -291,7 +284,7 @@ const NewCV = () => {
                     headers: {
                         'Authorization': `Bearer ${token}`,
                         'Accept': 'application/json'
-                        // A Content-Type-ot NE állítsd be FormData esetén, a böngésző automatikusan intézi!
+                        
                     },
                     body: imageFormData
                 });
@@ -319,7 +312,7 @@ const NewCV = () => {
            if( typeof val === 'object' && val !== null){
                 processedContents[key] = JSON.stringify(val);
            } else{
-            //processedContents[key] = typeof val === 'object' ? JSON.stringify(val) : val;
+            
             processedContents[key] = val;
            }
         });

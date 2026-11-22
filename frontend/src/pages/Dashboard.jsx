@@ -42,14 +42,6 @@ const Dashboard = () => {
                 });
                 
 
-
-                /*const response = await fetch("http://127.0.0.1:8000/api/teacher/dashboard", {
-                    headers: {
-                        "Authorization": `Bearer ${token}`,
-                        "Accept": "application/json"
-                    }
-                });*/
-
                 if (response.status === 401) {
                     sessionStorage.removeItem("token");
                     navigate("/login");
@@ -70,9 +62,7 @@ const Dashboard = () => {
                 }
             } catch (err) {
                 console.error("Hiba:", err);
-            } /*finally {
-                setLoading(false);
-            }*/
+            } 
         };
         fetchDashboard();
     }, [id, navigate]);

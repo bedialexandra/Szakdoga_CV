@@ -11,14 +11,14 @@ use Illuminate\Support\Facades\Route;
 class RouteServiceProvider extends ServiceProvider
 {
     /**
-     * A webes útvonalakhoz használt alapértelmezett namespace.
+     *
      *
      * @var string|null
      */
     protected $namespace = 'App\\Http\\Controllers';
 
     /**
-     * Határozza meg a Route modellt kötéseket, mintázatokat, filtereket stb.
+     *
      *
      * @return void
      */
@@ -32,7 +32,7 @@ class RouteServiceProvider extends ServiceProvider
             // --- API ÚTVONALAK BETÖLTÉSE ---
             Route::prefix('api') // Minden útvonalat /api előtaggal lát el
                 ->middleware('api') // A 'api' middleware csoportot használja
-                ->namespace($this->namespace) // Használja a fenti namespace-t (App\Http\Controllers)
+                ->namespace($this->namespace) // A fenti namespace-t használja (App\Http\Controllers)
                 ->group(base_path('routes/api.php')); // Betölti a routes/api.php fájlt
 
             // --- WEB ÚTVONALAK BETÖLTÉSE ---

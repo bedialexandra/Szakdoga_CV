@@ -12,13 +12,10 @@ class AdminController extends Controller
     // Admin irányítópult statisztikák és a legfrissebb CV-k
     public function index()
     {
-
-
-
         $teacherCount = Teacher::count();
         $cvCount = CV::count();
 
-        // Az összes Oktatót kérjük le a User adataikkal
+        // Az összes Oktatót lekéri a User adataikkal
         $teachers = Teacher::with('user')->get();
 
         return response()->json([
@@ -27,7 +24,7 @@ class AdminController extends Controller
                 'teacherCount' => $teacherCount,
                 'cvCount' => $cvCount,
             ],
-            'teachers' => $teachers // Teachers-t küldünk
+            'teachers' => $teachers
         ]);
     }
 
@@ -45,11 +42,10 @@ class AdminController extends Controller
     }
 
     // Egy adott oktató CV-jei
-    public function showTeacherCvs(/*Teacher $teacher*/ $id)
+    public function showTeacherCvs( $id)
     {
 
-        // 1. Ellenőrizd, hogy az útvonal nincs-e duplán védve az api.php-ban
-        // 2. A kontrollerben az admin ellenőrzés:
+        //Ellenőrzi az admin szerepkört
         if (Auth::user()->role !== 'admin') {
             return response()->json(['message' => 'Tiltott terület'], 403);
         }
@@ -60,21 +56,6 @@ class AdminController extends Controller
             'cvs' => $teacher->cvs
         ]);
 
-        /*$teacher = Teacher::with(['user', 'cvs'])->findOrFail($id);
 
-        return response()->json([
-            'success' => true,
-            'user_name' => $teacher->user->name,
-            'cvs' => $teacher->cvs,
-            'is_admin_view' => true
-        ]);*/
-
-        // A kapcsolatot betöltve adjuk vissza
-        /*$cvs = $teacher->cvs;
-        return response()->json([
-            'success' => true,
-            'teacher' => $teacher->load('user'),
-            'cvs' => $cvs
-        ]);*/
     }
 }
